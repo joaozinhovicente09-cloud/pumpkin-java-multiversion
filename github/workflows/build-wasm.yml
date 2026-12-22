@@ -1,0 +1,40 @@
+name: Build pumpkin-java-multiversion wasm
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar Pumpkin
+        uses: actions/checkout@v4
+        with:
+          repository: Pumpkin-MC/Pumpkin
+          path: Pumpkin
+
+      - name: Baixar pumpkin-java-multiversion
+        uses: actions/checkout@v4
+        with:
+          path: pumpkin-java-multiversion
+
+      - name: Configurar Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Configurar Rust e alvo wasm32-wasip2
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-wasip2
+
+      - name: Compilar plugin
+        working-directory: pumpkin-java-multiversion
+        run: cargo build --release --target wasm32-wasip2
+
+      - name: Publicar arquivo .wasm
+        uses: actions/upload-artifact@v4
+        with:
+          name: pumpkin-java-multiversion-wasm
+          path: pumpkin-java-multiversion/target/wasm32-wasip2/release/pumpkin_java_multiversion.wasm
